@@ -671,10 +671,17 @@ func TestRatedGamesSurviveAnOutboxOutage(t *testing.T) {
 		outcomes[gamev1.SessionStatus_SESSION_STATUS_WON], outcomes[gamev1.SessionStatus_SESSION_STATUS_DRAW], offline)
 
 	var finished int
-	if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM game.sessions WHERE rated AND opponent_id IS NOT NULL AND state->>'status' <> 'in_progress'
-		AND creator_id = ANY($1) AND opponent_id = ANY($1)`, ids).Scan(&finished); err != nil || finished != len(sessions) {
-		t.Fatalf("game.sessions holds %d rated finished games of these players, played %d (%v)", finished, len(sessions), err)
+	projected := waitFor(t, 30*time.Second, "the projector to write every finished game to game.sessions", func() bool {
+		if err := s.pool.QueryRow(ctx, `SELECT count(*) FROM game.sessions WHERE rated AND opponent_id IS NOT NULL AND state->>'status' <> 'in_progress'
+			AND creator_id = ANY($1) AND opponent_id = ANY($1)`, ids).Scan(&finished); err != nil {
+			t.Fatal(err)
+		}
+		return finished >= len(sessions)
+	})
+	if finished != len(sessions) {
+		t.Fatalf("game.sessions holds %d rated finished games of these players, played %d", finished, len(sessions))
 	}
+	t.Logf("game.sessions caught up %s after the last game", projected.Round(time.Millisecond))
 
 	count := func(query string) int {
 		var n int
