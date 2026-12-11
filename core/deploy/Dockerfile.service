@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-ARG GO_VERSION=1.27.4
+ARG GO_VERSION=1.27.5
 
 ARG AIR_VERSION=v1.67.4
 
@@ -67,7 +67,8 @@ ENTRYPOINT ["/service"]
 
 FROM alpine:3.24 AS runtime-media
 
-RUN apk add --no-cache ffmpeg ca-certificates \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache ffmpeg ca-certificates \
     && adduser -D -H -u 65532 nonroot
 
 COPY --from=build /out/service /service

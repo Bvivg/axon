@@ -1,5 +1,5 @@
 x-game-runner: &game-runner
-  image: golang:1.27.4-alpine
+  image: golang:1.27.5-alpine
   profiles: ["load"]
   working_dir: /src/core/services/game
   environment:

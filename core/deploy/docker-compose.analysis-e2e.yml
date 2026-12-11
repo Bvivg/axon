@@ -19,7 +19,7 @@ services:
       ANALYSIS_POSITION_TIMEOUT: 60s
 
   analysis-e2e:
-    image: golang:1.27.4-alpine
+    image: golang:1.27.5-alpine
     working_dir: /src/core/services/analysis
     environment:
       GATEWAY_URL: http://gateway:8080
