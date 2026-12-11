@@ -219,7 +219,7 @@ services:
       start_period: 5s
 
   e2e:
-    image: golang:1.27.4-alpine
+    image: golang:1.27.5-alpine
     working_dir: /src/core/services/auth
     environment:
       GATEWAY_URL: http://gateway:8080
@@ -249,7 +249,7 @@ services:
         condition: service_completed_successfully
 
   e2e-chat:
-    image: golang:1.27.4-alpine
+    image: golang:1.27.5-alpine
     working_dir: /src/core/services/chat
     environment:
       GATEWAY_URL: http://gateway:8080
