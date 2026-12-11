@@ -24,6 +24,7 @@ func TestStopDrainsThenFinishesRequestsThenClosesStreams(t *testing.T) {
 	}
 	inflight := make(chan struct{})
 	finished := atomic.Bool{}
+	hijacked := make(chan struct{})
 	streamClosed := make(chan struct{})
 	mux := http.NewServeMux()
 	mux.HandleFunc("/slow", func(w http.ResponseWriter, r *http.Request) {
@@ -38,6 +39,7 @@ func TestStopDrainsThenFinishesRequestsThenClosesStreams(t *testing.T) {
 			return
 		}
 		defer func() { _ = conn.Close() }()
+		close(hijacked)
 		<-r.Context().Done()
 		close(streamClosed)
 	})
@@ -60,6 +62,7 @@ func TestStopDrainsThenFinishesRequestsThenClosesStreams(t *testing.T) {
 		}
 	}()
 	<-inflight
+	<-hijacked
 	if err := g.Stop(srv); err != nil {
 		t.Fatal(err)
 	}
